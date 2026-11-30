@@ -169,6 +169,23 @@ sol, si está en oscuro). Con eso ella elige cómo verla y **queda recordado en
 su teléfono**, no vence. Si nunca lo toca, la página sigue el modo que tenga
 el celular. No hay nada que configurar en el `CONFIG`.
 
+## El cielo de esa noche
+
+Después de la historia hay un círculo con **el cielo de Santa Fe la madrugada
+del 10 de marzo de 2026**, de la 1 a las 4, mientras se hablaban. Se calcula
+solo: están las estrellas que se ven a simple vista, las constelaciones, la
+Luna (menguante, al 61 %, subiendo por el este) y Júpiter yéndose por el oeste.
+
+- Ella mueve la barrita y el cielo gira; abajo dice "2:47, todavía hablando".
+- El botón de play hace pasar toda la noche en 9 segundos.
+- Tocando una estrella brillante, la Luna o Júpiter aparece el nombre.
+- Está dibujado como si estuvieras acostado mirando para arriba: el norte
+  arriba y el **este a la izquierda** (al revés que un mapa, a propósito).
+
+Se edita en `cielo` del `CONFIG`: los textos, la frase de la hora (`{hora}`
+se reemplaza sola), y si algún día querés otra noche, la fecha, las horas y el
+lugar (por ejemplo Bariloche: `lat: -41.13, lon: -71.31`).
+
 ## Abrí cuando…
 
 Siete sobres después de "Cosas tuyas": abrí cuando me extrañes, estés triste,

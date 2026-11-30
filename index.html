@@ -145,6 +145,31 @@ const CONFIG = {
   },
 
 
+  /* ── 2b. EL CIELO DE ESA NOCHE ─────────────────────────────────── */
+  // Cómo estaba el cielo mientras nos hablábamos por primera vez. Se
+  // calcula solo con la fecha, la hora y el lugar: si un día querés otra
+  // noche (por ejemplo Bariloche), cambiás estos datos y listo.
+  //   lat/lon: el lugar (Santa Fe: -31.63 / -60.70)
+  //   zona:    la hora de Argentina respecto de UTC (-3)
+  //   desde/hasta: el deslizador va de una hora a la otra
+  //   hora:    lo que dice abajo del cielo; {hora} se reemplaza sola
+
+  cielo: {
+    rotulo: "El cielo de esa noche",
+    titulo: "Así estaba el cielo mientras nos hablábamos",
+    texto: "Santa Fe, la madrugada del 10 de marzo de 2026. Mové la barrita para ver cómo giraba mientras hablábamos.",
+    lugar: "Santa Fe",
+    lat: -31.63,
+    lon: -60.70,
+    zona: -3,
+    fecha: "2026-03-10",
+    desde: "01:00",
+    hasta: "04:00",
+    hora: "{hora}, todavía hablando",
+    pista: "Tocá una estrella brillante, la Luna o Júpiter para ver qué es."
+  },
+
+
   /* ── 3. COSAS TUYAS (razones, detalles, manías que amás) ────────── */
 
   motivos: [
@@ -1096,6 +1121,32 @@ section{padding-block:var(--aire);scroll-margin-top:5rem}
   content:"";position:absolute;left:0;top:1.08rem;
   width:.7rem;height:1px;background:var(--rosa-claro);
 }
+
+/* ═══ EL CIELO DE ESA NOCHE ═══════════════════════════════════════ */
+/* Siempre de noche, sea cual sea el modo de la página */
+#cielo{background:#0b0e24;color:#e9ecff}
+#cielo .rotulo{color:#b9c3ff}
+#cielo .titulo{color:#f4f5ff}
+#cielo .entrada{color:rgba(233,236,255,.74)}
+.cielo-caja{display:flex;flex-direction:column;align-items:center;gap:.9rem}
+.cielo-marco{position:relative;width:min(100%,30rem)}
+#cielo-lienzo{display:block;width:100%;aspect-ratio:1;touch-action:manipulation;cursor:pointer}
+.cielo-nombre{
+  position:absolute;transform:translate(-50%,-150%);
+  padding:.22rem .65rem .26rem;border-radius:100px;
+  background:rgba(244,245,255,.94);color:#1b1f3f;
+  font-size:.75rem;font-weight:700;white-space:nowrap;pointer-events:none;
+}
+.cielo-hora-texto{font-family:var(--mano);font-size:clamp(1.4rem,4.4vw,1.7rem);line-height:1.1;color:#f4f5ff;text-align:center}
+.cielo-control{display:flex;align-items:center;gap:.75rem;width:min(100%,30rem)}
+.cielo-play{
+  flex:none;width:2.6rem;height:2.6rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#e9ecff;color:#0b0e24;
+}
+.cielo-play:hover{background:#fff}
+#cielo-hora{flex:1;min-width:0;accent-color:#c7cfff;height:2rem}
+.cielo-pista{font-size:.8125rem;color:rgba(233,236,255,.62);text-align:center;max-width:30rem}
 
 /* ═══ MOTIVOS ═════════════════════════════════════════════════════ */
 .motivos{
@@ -2064,6 +2115,32 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   </div>
 </section>
 
+<!-- ═══════════════════ EL CIELO DE ESA NOCHE ═══════════════════ -->
+<section id="cielo" hidden>
+  <div class="envoltura">
+    <div class="cabecera-seccion">
+      <p class="rotulo" id="cielo-rotulo"></p>
+      <h2 class="titulo" id="cielo-titulo"></h2>
+      <p class="entrada" id="cielo-texto"></p>
+    </div>
+    <div class="cielo-caja">
+      <div class="cielo-marco">
+        <canvas id="cielo-lienzo" role="img"></canvas>
+        <span class="cielo-nombre" id="cielo-nombre" hidden></span>
+      </div>
+      <p class="cielo-hora-texto" id="cielo-hora-texto" aria-live="polite"></p>
+      <div class="cielo-control">
+        <button type="button" class="cielo-play" id="cielo-play" aria-label="Ver pasar la noche">
+          <svg id="cielo-icono-play" width="14" height="16" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true"><path d="M0 0l11 6.5L0 13z"/></svg>
+          <svg id="cielo-icono-pausa" width="14" height="16" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true" hidden><rect x="0" y="0" width="4" height="14" rx="1"/><rect x="8" y="0" width="4" height="14" rx="1"/></svg>
+        </button>
+        <input type="range" id="cielo-hora" min="0" max="180" step="1" value="0" aria-label="Hora de la noche">
+      </div>
+      <p class="cielo-pista" id="cielo-pista"></p>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════════════ MOTIVOS ═══════════════════ -->
 <section class="franja" id="motivos">
   <div class="envoltura">
@@ -2286,6 +2363,8 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   </div>
 </aside>
 
+<script src="cielo/calculos.js"></script>
+<script src="cielo/datos.js"></script>
 <script>
 (() => {
   "use strict";
@@ -2684,6 +2763,211 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
       fondo.addEventListener("click", (e) => { if (e.target === fondo) cerrarCarta(); });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !fondo.hidden) cerrarCarta();
+      });
+    }
+  }
+
+  /* el cielo de esa noche: se calcula con la fecha, la hora y el lugar */
+  {
+    const CI = CONFIG.cielo, Calc = window.CieloCalc, D = window.CieloDatos;
+    const lienzoC = $("#cielo-lienzo");
+    if (CI && Calc && D && lienzoC.getContext) {
+      const RAD = Math.PI / 180;
+      const NOMBRES_PL = { mercurio: "Mercurio", venus: "Venus", marte: "Marte", jupiter: "Júpiter", saturno: "Saturno" };
+      const LETRA = '"Karla", "Segoe UI", system-ui, sans-serif';
+      const SERIF = '"Cormorant Garamond", Georgia, serif';
+      const colorEstrella = (bv) => bv < 0 ? "#cdd8ff" : bv < 0.4 ? "#f2f4ff" : bv < 0.9 ? "#fff3dd" : bv < 1.4 ? "#ffe0b8" : "#ffcda0";
+
+      $("#cielo-rotulo").textContent = CI.rotulo || "";
+      $("#cielo-titulo").textContent = CI.titulo || "";
+      $("#cielo-texto").textContent = CI.texto || "";
+      $("#cielo-pista").textContent = CI.pista || "";
+      lienzoC.setAttribute("aria-label", "El cielo de " + (CI.lugar || "esa noche") + " a la hora elegida");
+      $("#cielo").hidden = false;
+
+      const t0 = Calc.momento(CI.fecha, CI.desde || "00:00", CI.zona || 0);
+      const t1 = Calc.momento(CI.fecha, CI.hasta || CI.desde || "00:00", CI.zona || 0);
+      const minutos = Math.max(1, Math.round((t1 - t0) / 6e4));
+      const control = $("#cielo-hora");
+      control.max = minutos;
+      let minuto = 0, puntos = [];
+
+      const dibujarLuna = (ctx, x, y, r, k, ang) => {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(ang);
+        ctx.shadowColor = "rgba(255,246,220,.55)"; ctx.shadowBlur = 14;
+        ctx.fillStyle = "#3a3f66";
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI); ctx.fill();
+        ctx.shadowBlur = 0;
+        /* la mitad que mira al Sol, más o menos el borde de la sombra */
+        ctx.fillStyle = "#fff4d6";
+        ctx.beginPath();
+        ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+        ctx.ellipse(0, 0, Math.max(0.01, r * Math.abs(2 * k - 1)), r, 0, Math.PI / 2, 3 * Math.PI / 2, k < 0.5);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const dibujarCielo = () => {
+        const w = lienzoC.clientWidth;
+        if (!w) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (lienzoC.width !== Math.round(w * dpr)) {
+          lienzoC.width = lienzoC.height = Math.round(w * dpr);
+        }
+        const ctx = lienzoC.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, w);
+        const R = w / 2 - 16, cx = w / 2, cy = w / 2;
+        const cuando = new Date(t0.getTime() + minuto * 6e4);
+        const jd = Calc.diaJuliano(cuando), lst = Calc.tiempoSidereoLocal(jd, CI.lon);
+        const aXY = (ra, dec) => {
+          const h = Calc.aHorizontales(ra, dec, lst, CI.lat);
+          const p = Calc.proyectar(h.alt, h.az, R);
+          return { x: cx + p.x, y: cy + p.y, alt: h.alt };
+        };
+
+        /* el cielo */
+        const fondo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        fondo.addColorStop(0, "#1c2250"); fondo.addColorStop(1, "#0d1030");
+        ctx.fillStyle = fondo;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.clip();
+
+        /* líneas de las constelaciones */
+        ctx.strokeStyle = "rgba(170,190,255,.24)"; ctx.lineWidth = 1;
+        for (const trazo of D.lineas) {
+          ctx.beginPath();
+          let ant = null;
+          for (let i = 0; i < trazo.length; i += 2) {
+            const p = aXY(trazo[i], trazo[i + 1]);
+            if (p.alt < -2) { ant = null; continue; }
+            if (ant) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
+            ant = p;
+          }
+          ctx.stroke();
+        }
+
+        /* estrellas: más grandes y más claras cuanto más brillan */
+        const E = D.estrellas;
+        for (let i = 0; i < E.length; i += 4) {
+          const p = aXY(E[i], E[i + 1]);
+          if (p.alt < 0) continue;
+          const m = E[i + 2];
+          ctx.globalAlpha = Math.max(0.35, Math.min(1, 1.1 - m * 0.14));
+          ctx.fillStyle = colorEstrella(E[i + 3]);
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.55, 2.7 - m * 0.46), 0, 2 * Math.PI); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        /* nombres de las constelaciones más conocidas */
+        ctx.font = "italic " + Math.round(Math.max(11, w / 34)) + "px " + SERIF;
+        ctx.fillStyle = "rgba(200,210,255,.6)";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (const [nombre, ra, dec] of D.rotulos) {
+          const p = aXY(ra, dec);
+          if (p.alt > 10) ctx.fillText(nombre, p.x, p.y);
+        }
+
+        puntos = [];
+        for (const [nombre, ra, dec] of D.destacadas) {
+          const p = aXY(ra, dec);
+          if (p.alt > 0) puntos.push({ x: p.x, y: p.y, nombre });
+        }
+
+        /* planetas */
+        ctx.font = "700 " + Math.round(Math.max(10, w / 38)) + "px " + LETRA;
+        for (const pl of Calc.PLANETAS) {
+          const q = Calc.posicionPlaneta(pl, jd), p = aXY(q.ra, q.dec);
+          if (p.alt < 0) continue;
+          ctx.fillStyle = "#ffe8b0";
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3.3, 0, 2 * Math.PI); ctx.fill();
+          ctx.fillStyle = "rgba(255,232,176,.85)";
+          ctx.fillText(NOMBRES_PL[pl], p.x, p.y - 11);
+          puntos.push({ x: p.x, y: p.y, nombre: NOMBRES_PL[pl] });
+        }
+
+        /* la Luna, con su fase y la parte iluminada mirando al Sol */
+        const L = Calc.posicionLuna(jd);
+        const hl = Calc.aHorizontales(L.ra, L.dec, lst, CI.lat);
+        const altL = hl.alt - L.paralaje * Math.cos(hl.alt * RAD);
+        if (altL > -0.3) {
+          const pl = Calc.proyectar(altL, hl.az, R);
+          const S = Calc.posicionSol(jd), hs = Calc.aHorizontales(S.ra, S.dec, lst, CI.lat);
+          const ps = Calc.proyectar(hs.alt, hs.az, R);
+          const ang = Math.atan2(ps.y - pl.y, ps.x - pl.x);
+          dibujarLuna(ctx, cx + pl.x, cy + pl.y, Math.max(8, w / 40), L.iluminada, ang);
+          puntos.push({ x: cx + pl.x, y: cy + pl.y, nombre: "La Luna, al " + Math.round(L.iluminada * 100) + " %" });
+        }
+        ctx.restore();
+
+        /* el horizonte y los puntos cardinales (el este a la izquierda: mirando para arriba) */
+        ctx.strokeStyle = "rgba(200,210,255,.4)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+        ctx.fillStyle = "rgba(225,230,255,.8)";
+        ctx.font = "700 " + Math.round(Math.max(10, w / 40)) + "px " + LETRA;
+        [["N", 0, -1], ["S", 0, 1], ["E", -1, 0], ["O", 1, 0]].forEach(([t, dx, dy]) =>
+          ctx.fillText(t, cx + dx * (R + 9), cy + dy * (R + 9)));
+
+        /* la hora de abajo */
+        const local = new Date(cuando.getTime() + (CI.zona || 0) * 36e5);
+        const hora = local.getUTCHours() + ":" + String(local.getUTCMinutes()).padStart(2, "0");
+        $("#cielo-hora-texto").textContent = (CI.hora || "{hora}").replace("{hora}", hora);
+        control.setAttribute("aria-valuetext", hora);
+      };
+
+      /* el deslizador y el botón para ver pasar la noche */
+      let anim = null;
+      const iconos = (andando) => {
+        $("#cielo-icono-play").hidden = andando;
+        $("#cielo-icono-pausa").hidden = !andando;
+        $("#cielo-play").setAttribute("aria-label", andando ? "Pausar" : "Ver pasar la noche");
+      };
+      const parar = () => { if (anim) cancelAnimationFrame(anim); anim = null; iconos(false); };
+      control.addEventListener("input", () => { parar(); minuto = +control.value; dibujarCielo(); });
+      $("#cielo-play").addEventListener("click", () => {
+        if (anim) { parar(); return; }
+        if (minuto >= minutos) minuto = 0;
+        iconos(true);
+        let antes = performance.now();
+        const paso = (ahora) => {
+          minuto = Math.min(minutos, minuto + (ahora - antes) * minutos / 9000); /* toda la noche en 9 s */
+          antes = ahora;
+          control.value = Math.round(minuto);
+          dibujarCielo();
+          if (minuto >= minutos) { parar(); return; }
+          anim = requestAnimationFrame(paso);
+        };
+        anim = requestAnimationFrame(paso);
+      });
+
+      /* tocar una estrella, un planeta o la Luna muestra qué es */
+      let tNombre;
+      lienzoC.addEventListener("click", (e) => {
+        const r = lienzoC.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        let mejor = null, dist = 26;
+        for (const p of puntos) {
+          const d = Math.hypot(p.x - x, p.y - y);
+          if (d < dist) { dist = d; mejor = p; }
+        }
+        const et = $("#cielo-nombre");
+        clearTimeout(tNombre);
+        if (!mejor) { et.hidden = true; return; }
+        et.textContent = mejor.nombre;
+        et.style.left = mejor.x + "px";
+        et.style.top = mejor.y + "px";
+        et.hidden = false;
+        tNombre = setTimeout(() => { et.hidden = true; }, 2800);
+      });
+
+      dibujarCielo();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(dibujarCielo);
+      let esperaCielo;
+      window.addEventListener("resize", () => {
+        clearTimeout(esperaCielo);
+        esperaCielo = setTimeout(dibujarCielo, 150);
       });
     }
   }
@@ -3490,7 +3774,7 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   let lluviaCorazones = null, rastroCorazon = null, pincharGlobo = null;
   const inclinacion = { x: 0, y: 0 };
   const NO_TOCAR = "a, button, input, select, textarea, label, summary, " +
-    ".portada, .visor, .carta-fondo, .reproductor, #panel, .selector, .polaroid, .cinta-scroll, .barra";
+    ".portada, .visor, .carta-fondo, #cielo-lienzo, .reproductor, #panel, .selector, .polaroid, .cinta-scroll, .barra";
 
   /* el jardín de fondo */
   const jardin = $("#jardin");

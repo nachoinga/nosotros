@@ -43,6 +43,9 @@ de cuando se publicaba como Artifact. Ya no se usa: el canal es GitHub Pages.
 | `aviso-texto.js` | Lógica pura del texto del aviso (la usan `sw.js` y las pruebas). |
 | `manifest.webmanifest`, `iconos/` | Lo que hace falta para instalar la página como app. `iconos/generar.mjs` dibuja los PNG. |
 | `worker/aviso.test.mjs` | Pruebas del aviso: `node --test worker/aviso.test.mjs` (16 pruebas). |
+| `cielo/calculos.js` | Astronomía del cielo de esa noche (tiempo sidéreo, alt/az, Sol, Luna, planetas). Lógica pura. |
+| `cielo/datos.js` | Estrellas (mag ≤ 4,6) y líneas de constelaciones. **Generado** por `cielo/preparar.py`, no editar a mano. Datos de d3-celestial (BSD-3). |
+| `cielo/cielo.test.mjs` | Pruebas del cielo: `node --test cielo/cielo.test.mjs` (10 pruebas). |
 | `docs/superpowers/` | Diseño y plan de la app instalable y el aviso. |
 | `respaldo.ps1` | Baja las fotos del álbum a `respaldo/`. Corre solo. |
 | `limpiar-pruebas.ps1` | Borra de Cloudinary etiquetas de prueba. Pide credenciales por variable de entorno. |
@@ -68,6 +71,7 @@ de cuando se publicaba como Artifact. Ya no se usa: el canal es GitHub Pages.
 | Próximo diez | Cuenta regresiva al siguiente mes cumplido. |
 | Historia | Línea de tiempo + "cosas sueltas" de una línea + un tramo abierto sin fecha de fin que cuenta días solo. Cada hito muestra qué día de lo nuestro fue. |
 | Abrí cuando… | Después de "Cosas tuyas". Sobres con una carta de Ignacio para un momento (me extrañes, estés triste…). Al tocar uno se abre la carta en grande; los abiertos se recuerdan en el teléfono (`localStorage["sobres-abiertos"]`). Un sobre sin texto no aparece; sin ninguno, la sección tampoco. Todo en `CONFIG.abriCuando`. |
+| El cielo de esa noche | Después de la historia. Círculo con el cielo de Santa Fe la madrugada del 10/03/2026 (cenit al centro, norte arriba, **este a la izquierda**), con un deslizador de 1:00 a 4:00 y un botón que hace pasar la noche en 9 s. Tocar una estrella brillante, la Luna o un planeta muestra el nombre. Siempre en colores de noche. Todo en `CONFIG.cielo`. |
 | Cosas tuyas, Momentos, Planes | Las 6 polaroids son los destacados. Los planes se tildan y se guardan en el teléfono de quien mira. |
 | El álbum | Sección aparte, se abre a pantalla completa. Todas las fotos en miniatura, con subida y borrado. |
 | Próximos hitos | Dentro de "El próximo diez". Lista lo que viene con cuánto falta. Los cumpleaños se repiten solos cada año y lo que pasa desaparece. Acepta fecha o número de día ("Día 500"). |
@@ -194,6 +198,9 @@ carpetas `respaldo/` y `fotos-originales/` están en `.gitignore`.
   `pointermove`. Por eso el rastro se engancha por `touchmove` aparte.
 - **Mantener apretado seleccionaba texto y tirar para abajo recargaba.** Lo
   frenan la clase `apretando` y `overscroll-behavior-y:contain`; no sacarlos.
+- **En el panel del navegador no corre `requestAnimationFrame`** (ni las
+  transiciones). Para probar animaciones, reemplazarlo en la consola por
+  `setTimeout`; en un teléfono real anda normal.
 - **Las capturas del panel del navegador mienten** (llegan a destiempo o
   recortadas). Para verificar, medir el DOM con JavaScript, no mirar la foto.
 - Después de tocar el `<script>` principal, comprobar la sintaxis:
@@ -285,6 +292,9 @@ Terminada y funcionando. Lo hecho hasta el 01/10/2026:
 - App instalable y aviso del día 10 a las 10:00 (24/11/2026). Probado de punta
   a punta en el celular de Ignacio; el primer aviso real es el 10/12/2026.
   Falta que Florencia instale la app y active el aviso.
+- El cielo de esa noche (29/11/2026): esa madrugada la Luna menguante al 61 %
+  sube por el este, Júpiter se va por el oeste-noroeste a la 1 y la Cruz del
+  Sur culmina cerca de las 2. Verificado con pruebas.
 - "Abrí cuando…": 7 sobres (29/11/2026). Ignacio dicta los textos y se
   copian tal cual, sin corregir.
 
