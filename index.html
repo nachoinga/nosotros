@@ -157,6 +157,33 @@ const CONFIG = {
   ],
 
 
+  /* ── 3b. ABRÍ CUANDO… ──────────────────────────────────────────── */
+  // Sobres con un mensaje para un momento puntual. Ella abre el que le toque,
+  // cuando quiera, y las veces que quiera.
+  //   cuando: lo que va después de "Abrí cuando"
+  //   texto:  la carta. Mientras esté vacío ("") ese sobre NO aparece, así
+  //           que se pueden ir completando de a uno. Los saltos de línea se
+  //           respetan si los escribís dentro de una plantilla `así`.
+
+  abriCuando: {
+    rotulo: "Abrí cuando…",
+    titulo: "Cartas para cuando las necesites",
+    texto: "Elegí la que te toque hoy. Las podés abrir las veces que quieras.",
+    prefijo: "Abrí cuando",
+    // Firma al pie de cada carta. Vacía: usa la firma del cierre.
+    firma: "",
+    sobres: [
+      { cuando: "me extrañes", texto: "" },
+      { cuando: "estés triste", texto: "" },
+      { cuando: "estés feliz", texto: "" },
+      { cuando: "estés aburrida", texto: "" },
+      { cuando: "te sientas insegura", texto: "" },
+      { cuando: "quieras saber cuánto te amo", texto: "" },
+      { cuando: "tengas un mal día", texto: "" }
+    ]
+  },
+
+
   /* ── 4. MOMENTOS (fotos) ────────────────────────────────────────── */
   // Meté las imágenes en la carpeta  fotos/  al lado de este archivo
   // y poné el nombre acá abajo, por ejemplo:  src: "fotos/playa.jpg"
@@ -1068,6 +1095,89 @@ section{padding-block:var(--aire);scroll-margin-top:5rem}
 }
 .motivo p{font-size:1rem;line-height:1.55}
 
+/* ═══ ABRÍ CUANDO… ════════════════════════════════════════════════ */
+.sobres{
+  display:grid;gap:clamp(.9rem,2.5vw,1.25rem);
+  grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));
+}
+.sobre{
+  position:relative;aspect-ratio:3/2;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.15rem;
+  padding:1rem .75rem .9rem;text-align:center;
+  background:var(--surface);border:1px solid var(--linea-fuerte);border-radius:4px;
+  box-shadow:var(--sombra);
+  transition:transform .2s ease, border-color .2s;
+}
+/* la solapa del sobre */
+.sobre::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:56%;
+  background:var(--rosa-suave);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+}
+.sobre:hover{transform:translateY(-3px);border-color:var(--rosa-claro)}
+.sobre .sello{
+  position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);
+  width:2rem;height:2rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--rosa-hondo);color:var(--sobre-hondo);
+  box-shadow:0 2px 6px -2px rgba(56,32,43,.45);
+}
+.sobre .abri{
+  position:relative;font-size:.625rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tinta-2);
+}
+.sobre .cuando{
+  position:relative;font-family:var(--mano);font-size:1.35rem;line-height:1.1;color:var(--tinta);
+}
+/* ya abierto: la solapa se apaga y el sello pasa a tilde */
+.sobre.abierto::before{opacity:.45}
+.sobre.abierto .sello{background:var(--surface);color:var(--rosa-hondo);border:1.5px solid var(--rosa-hondo);box-shadow:none}
+@media (max-width:520px){
+  .sobres{grid-template-columns:1fr 1fr;gap:.7rem}
+  .sobre{padding:.8rem .5rem .75rem}
+  .sobre .cuando{font-size:1.12rem}
+  .sobre .sello{width:1.75rem;height:1.75rem}
+}
+
+/* la carta abierta, en grande */
+.carta-fondo{
+  position:fixed;inset:0;z-index:96;
+  display:flex;align-items:center;justify-content:center;padding:1.25rem;
+  background:rgba(24,12,17,.72);
+  /* al cerrar, se oculta recién cuando terminó de desvanecerse */
+  opacity:0;visibility:hidden;transition:opacity .25s, visibility 0s linear .25s;
+}
+/* al abrir, visible al instante: si no, el foco no entra al botón de cerrar */
+.carta-fondo.abierto{opacity:1;visibility:visible;transition:opacity .25s, visibility 0s}
+.carta{
+  position:relative;width:min(30rem,100%);max-height:85vh;overflow-y:auto;
+  background:var(--surface);border-radius:5px;
+  padding:clamp(1.9rem,5vw,2.5rem) clamp(1.4rem,5vw,2.25rem) clamp(1.6rem,4vw,2rem);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.8);
+  transform:translateY(16px) scale(.96);transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+.carta-fondo.abierto .carta{transform:none}
+.carta-cuando{
+  font-size:.6875rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--rosa-hondo);padding-right:2.5rem;
+}
+.carta-texto{
+  margin-top:1rem;font-family:var(--mano);
+  font-size:clamp(1.45rem,4.6vw,1.75rem);line-height:1.35;color:var(--tinta);
+  white-space:pre-line;overflow-wrap:break-word;
+}
+.carta-firma{
+  margin-top:1.25rem;font-family:var(--mano);font-size:1.3rem;
+  color:var(--rosa-hondo);text-align:right;
+}
+.carta-cerrar{
+  position:absolute;top:.65rem;right:.65rem;
+  width:2.4rem;height:2.4rem;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--rosa-suave);color:var(--rosa-hondo);
+}
+.carta-cerrar:hover{background:var(--rosa-claro)}
+
 /* ═══ MOMENTOS / FOTOS ════════════════════════════════════════════ */
 .galeria{
   display:grid;gap:clamp(1.25rem,3vw,2rem);
@@ -1945,6 +2055,18 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   </div>
 </section>
 
+<!-- ═══════════════════ ABRÍ CUANDO… ═══════════════════ -->
+<section id="sobres" hidden>
+  <div class="envoltura">
+    <div class="cabecera-seccion">
+      <p class="rotulo" id="sobres-rotulo"></p>
+      <h2 class="titulo" id="sobres-titulo"></h2>
+      <p class="entrada" id="sobres-texto"></p>
+    </div>
+    <div class="sobres" id="lista-sobres"></div>
+  </div>
+</section>
+
 <!-- ═══════════════════ MOMENTOS ═══════════════════ -->
 <section id="momentos">
   <div class="envoltura">
@@ -2085,6 +2207,17 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
       <button type="button" class="seguro-no" id="seguro-no">No, dejala</button>
       <button type="button" class="seguro-si" id="seguro-si">Sí, borrala</button>
     </div>
+  </div>
+</div>
+
+<div class="carta-fondo" id="carta" role="dialog" aria-modal="true" aria-labelledby="carta-cuando" hidden>
+  <div class="carta">
+    <button type="button" class="carta-cerrar" id="carta-cerrar" aria-label="Cerrar la carta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <p class="carta-cuando" id="carta-cuando"></p>
+    <p class="carta-texto" id="carta-texto"></p>
+    <p class="carta-firma" id="carta-firma"></p>
   </div>
 </div>
 
@@ -2464,6 +2597,75 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   ).join("");
   $("#motivos").hidden = motivos.length === 0;
   contar(CONFIG.motivos, "Cosas tuyas", "#motivos");
+
+  /* abrí cuando…: sobres que ella abre cuando le toque */
+  {
+    const AC = CONFIG.abriCuando || {};
+    const sobres = (AC.sobres || []).filter((s) => s && s.cuando && String(s.texto || "").trim());
+    if (sobres.length) {
+      const abiertos = (() => {
+        try { return JSON.parse(localStorage.getItem("sobres-abiertos") || "{}") || {}; }
+        catch (e) { return {}; }
+      })();
+      const prefijo = AC.prefijo || "Abrí cuando";
+      const SELLO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8.5-5.4-8.5-11A4.9 4.9 0 0 1 12 7a4.9 4.9 0 0 1 8.5 3c0 5.6-8.5 11-8.5 11z"/></svg>';
+      const SELLO_ABIERTO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="m5 12.5 5 5L19 7"/></svg>';
+
+      $("#sobres-rotulo").textContent = AC.rotulo || "";
+      $("#sobres-titulo").textContent = AC.titulo || "";
+      $("#sobres-texto").textContent = AC.texto || "";
+
+      const pintarSobres = () => {
+        $("#lista-sobres").innerHTML = sobres.map((s, i) => {
+          const ya = !!abiertos[s.cuando];
+          return '<button type="button" class="sobre' + (ya ? " abierto" : "") + '" data-i="' + i +
+            '" aria-label="' + esc(prefijo + " " + s.cuando + (ya ? " (ya lo abriste)" : "")) + '">' +
+            '<span class="sello" aria-hidden="true">' + (ya ? SELLO_ABIERTO : SELLO) + "</span>" +
+            '<span class="abri">' + esc(prefijo) + "</span>" +
+            '<span class="cuando">' + esc(s.cuando) + "</span></button>";
+        }).join("");
+      };
+      pintarSobres();
+      $("#sobres").hidden = false;
+
+      const fondo = $("#carta");
+      let volverA = null;
+      const cerrarCarta = () => {
+        fondo.classList.remove("abierto");
+        document.body.classList.remove("bloqueado");
+        setTimeout(() => { fondo.hidden = true; }, 300);
+        if (volverA) volverA.focus();
+      };
+
+      $("#lista-sobres").addEventListener("click", (e) => {
+        const b = e.target.closest(".sobre");
+        if (!b) return;
+        const i = +b.dataset.i, s = sobres[i];
+        $("#carta-cuando").textContent = prefijo + " " + s.cuando;
+        $("#carta-texto").textContent = s.texto;
+        $("#carta-firma").textContent = AC.firma || (CONFIG.final || {}).firma || "";
+        fondo.hidden = false;
+        /* el foco va recién cuando se ve: a un elemento oculto no se le puede dar */
+        requestAnimationFrame(() => { fondo.classList.add("abierto"); $("#carta-cerrar").focus(); });
+        document.body.classList.add("bloqueado");
+        if (soltarCorazones) {
+          const r = b.getBoundingClientRect();
+          soltarCorazones(r.x + r.width / 2, r.y + r.height / 2, 10);
+        }
+        if (!abiertos[s.cuando]) {
+          abiertos[s.cuando] = true;
+          try { localStorage.setItem("sobres-abiertos", JSON.stringify(abiertos)); } catch (err) {}
+          pintarSobres();
+        }
+        volverA = $('#lista-sobres .sobre[data-i="' + i + '"]');
+      });
+      $("#carta-cerrar").addEventListener("click", cerrarCarta);
+      fondo.addEventListener("click", (e) => { if (e.target === fondo) cerrarCarta(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !fondo.hidden) cerrarCarta();
+      });
+    }
+  }
 
   /* momentos */
   const fotos = visibles(CONFIG.momentos);
@@ -3267,7 +3469,7 @@ section,.heroe,footer,.ornamento{position:relative;z-index:1}
   let lluviaCorazones = null, rastroCorazon = null, pincharGlobo = null;
   const inclinacion = { x: 0, y: 0 };
   const NO_TOCAR = "a, button, input, select, textarea, label, summary, " +
-    ".portada, .visor, .reproductor, #panel, .selector, .polaroid, .cinta-scroll, .barra";
+    ".portada, .visor, .carta-fondo, .reproductor, #panel, .selector, .polaroid, .cinta-scroll, .barra";
 
   /* el jardín de fondo */
   const jardin = $("#jardin");

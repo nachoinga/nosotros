@@ -67,6 +67,7 @@ de cuando se publicaba como Artifact. Ya no se usa: el canal es GitHub Pages.
 | Cinta métrica | Una marca por cada día 10. Se alarga sola dejando 2 meses de aire por delante; la aguja se mueve en vivo (~1 px cada 9 h). |
 | Próximo diez | Cuenta regresiva al siguiente mes cumplido. |
 | Historia | Línea de tiempo + "cosas sueltas" de una línea + un tramo abierto sin fecha de fin que cuenta días solo. Cada hito muestra qué día de lo nuestro fue. |
+| Abrí cuando… | Después de "Cosas tuyas". Sobres con una carta de Ignacio para un momento (me extrañes, estés triste…). Al tocar uno se abre la carta en grande; los abiertos se recuerdan en el teléfono (`localStorage["sobres-abiertos"]`). Un sobre sin texto no aparece; sin ninguno, la sección tampoco. Todo en `CONFIG.abriCuando`. |
 | Cosas tuyas, Momentos, Planes | Las 6 polaroids son los destacados. Los planes se tildan y se guardan en el teléfono de quien mira. |
 | El álbum | Sección aparte, se abre a pantalla completa. Todas las fotos en miniatura, con subida y borrado. |
 | Próximos hitos | Dentro de "El próximo diez". Lista lo que viene con cuánto falta. Los cumpleaños se repiten solos cada año y lo que pasa desaparece. Acepta fecha o número de día ("Día 500"). |
@@ -284,6 +285,8 @@ Terminada y funcionando. Lo hecho hasta el 01/10/2026:
 - App instalable y aviso del día 10 a las 10:00 (24/11/2026). Probado de punta
   a punta en el celular de Ignacio; el primer aviso real es el 10/12/2026.
   Falta que Florencia instale la app y active el aviso.
+- "Abrí cuando…": 7 sobres (29/11/2026). Ignacio dicta los textos y se
+  copian tal cual, sin corregir.
 
 ## Pendientes
 

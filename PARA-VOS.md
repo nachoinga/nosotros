@@ -169,6 +169,25 @@ sol, si está en oscuro). Con eso ella elige cómo verla y **queda recordado en
 su teléfono**, no vence. Si nunca lo toca, la página sigue el modo que tenga
 el celular. No hay nada que configurar en el `CONFIG`.
 
+## Abrí cuando…
+
+Siete sobres después de "Cosas tuyas": abrí cuando me extrañes, estés triste,
+estés feliz, estés aburrida, te sientas insegura, quieras saber cuánto te amo
+y tengas un mal día. Ella toca uno y se abre tu carta en grande, con letra
+manuscrita y tu firma. Los que ya abrió quedan marcados con un tilde (se
+recuerda en su teléfono), y los puede volver a abrir cuando quiera.
+
+Se edita en `abriCuando` del `CONFIG`:
+
+    { cuando: "me extrañes", texto: "Tu carta acá." },
+
+- **Mientras `texto` esté vacío, ese sobre no aparece.** Así los podés ir
+  completando de a uno sin que se vea nada a medias.
+- Podés agregar más sobres copiando una línea, o cambiar el título de la
+  sección (`titulo`, `texto`).
+- La firma es la del cierre ("Con todo mi amor, tu Cosota"). Si querés otra
+  sólo para las cartas, escribila en `firma`.
+
 ## Llevarla en el celu y el aviso del día 10
 
 Hay una tarjeta antes del cierre rosa, "Llevala en el celu":
